@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script><script type="module">
+import * as THREE from 'three';import {Field,sky,SUN,G,POI} from './src/world.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+const s=new THREE.Scene();const k=sky(r);s.background=k.bg;s.environment=k.env;s.environmentIntensity=.55;s.fog=new THREE.FogExp2(new THREE.Color(.60,.60,.58),.0058);
+const d=new THREE.DirectionalLight(0xffd3a0,4.2);d.castShadow=true;d.shadow.mapSize.set(2048,2048);const c=d.shadow.camera;c.left=c.bottom=-40;c.right=c.top=40;c.near=1;c.far=220;d.shadow.bias=-.0004;d.shadow.normalBias=.05;s.add(d,d.target);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,700),t0=performance.now();const f=await new Field({bump:true,trees:900,near:90,nearR:60,grass:26000,gr:34}).make(()=>{});s.add(f.group);f.impostors(r);console.log('make',performance.now()-t0|0,'trees',f.list.length);
+window.AC={ready:true,f,at(x,z,a,dist=6,up=2.4,pit=.1){const p=new THREE.Vector3(x,f.h(x,z),z);f.update(0,p);d.target.position.copy(p);d.position.copy(p).addScaledVector(SUN,100);cam.position.set(x-Math.sin(a)*dist,0,z-Math.cos(a)*dist);cam.position.y=Math.max(f.h(cam.position.x,cam.position.z)+.6,p.y+up);cam.lookAt(p.x+Math.sin(a)*20,p.y+up-20*pit,p.z+Math.cos(a)*20);r.render(s,cam);r.render(s,cam);return JSON.stringify(r.info.render)}};
+</script>

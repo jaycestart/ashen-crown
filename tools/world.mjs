@@ -1,0 +1,2 @@
+const L=[['village',-2,118,.1,8,3],['plaza',0,139,.3,6,5,.12],['road',-20,96,-1.9],['crypt',-119,66,3.7,7,3],['ruins',66,18,2.35,10,7,.1],['lake',84,96,1.2,6,4,.12],['frost',-50,-88,3.5,7,4],['gate',2,-160,3.1,8,3],['mine',140,-60,2.3,8,3],['wood',-90,20,1]];
+const w=(process.env.V||'').split(',').filter(Boolean);export default async({ev,shot})=>{for(const[n,...a]of L)if(!w.length||w.includes(n)){console.log(n,await ev(`AC.at(${a})`));await shot('w_'+n)}}

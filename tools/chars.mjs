@@ -1,0 +1,3 @@
+export default async({ev,shot})=>{const go=async(n,...a)=>{console.log(await ev(`AC.show(${a.map(x=>JSON.stringify(x)).join(',')})`));await shot(n)};
+await go('hero',[['hero1','sword'],['hero2','sword'],['hero3','sword'],['hero4','great']]);await go('herob',[['hero3','sword'],['ash','great'],['dead','sword']],'Sword_Idle',.3,.6,3.4,1.2);
+await go('skel',[['skel','sword'],['skelA','bow'],['skelK','sword'],['king','great']]);await go('mon',[['bandit','sword'],['orc','axe'],['orcB','axe'],['mage','staff'],['golem',null]]);await go('npc',[['elder','staff'],['smith','hammer'],['merchant'],['healer']],'Idle_Loop',.2,0,5,1)}
