@@ -13,6 +13,6 @@ const ev=async x=>{const r=await cmd('Runtime.evaluate',{expression:x,awaitPromi
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const shot=async n=>{const r=await cmd('Page.captureScreenshot',{format:'jpeg',quality:88});fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,n+'.jpg'),Buffer.from(r.result.data,'base64'));console.log('shot',n)};
 const kill=setTimeout(()=>{console.log('TIMEOUT');ch.kill();process.exit(1)},+(process.env.MAX||100)*1000);
-try{await cmd('Runtime.enable');await cmd('Page.enable');if(!process.env.HEAD)await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false});await cmd('Page.navigate',{url:process.env.FILE?pathToFileURL(path.join(root,page)).href:url});
+try{await cmd('Runtime.enable');await cmd('Page.enable');if(!process.env.HEAD)await cmd('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false});await cmd('Page.navigate',{url:process.env.LIVE?process.env.LIVE:process.env.FILE?pathToFileURL(path.join(root,page)).href:url});
  let ok;for(let i=0;i<80&&!ok;i++){await wait(250);ok=await ev("!!window.AC?.ready")}console.log('boot',!!ok);
  await(await import(pathToFileURL(path.resolve(scene)))).default({ev,shot,wait,cmd})}catch(e){console.log('ERR',e)}finally{clearTimeout(kill);s.close();ch.kill();srv.close();setTimeout(()=>{try{fs.rmSync(prof,{recursive:true,force:true})}catch(e){}process.exit()},600)}
