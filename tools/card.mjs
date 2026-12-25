@@ -1,4 +1,4 @@
-// PLAYVERSE 카드 그림 찍기(계기판 없이). W=1200 H=900
+// RIFTARC 카드 그림 찍기(계기판 없이). W=1200 H=900
 export default async({ev,shot,wait})=>{for(let i=0;i<60&&!await ev('AC.all');i++)await wait(300);await ev(`AC.hold=true;AC.start({lv:12,hp:9999});AC.lock(3);document.querySelector('#hud').style.display='none';window.look=(x,y,z,a,b,c,f=45)=>{const m=AC.cam;m.fov=f;m.position.set(x,y,z);m.lookAt(a,b,c);m.updateProjectionMatrix();m.updateMatrixWorld();for(let i=0;i<5;i++){AC.draw();m.position.set(x,y,z);m.lookAt(a,b,c)}};0`);
 const rel=(r,u,f,h,fv)=>`{const p=AC.g.p.pos,w=AC.g.p.a.root.rotation.y,s=Math.sin(w),c=Math.cos(w);look(p.x+s*${f}+c*${r},p.y+${u},p.z+c*${f}-s*${r},p.x,p.y+${h},p.z,${fv})};0`;
 await ev('AC.g.toField({x:-20,z:96},-1.8);AC.step(50);0');await ev(rel(1.3,1.1,2.9,1.35,48));await shot('c1');await ev(rel(-1.6,1.3,-3.6,1.5,50));await shot('c2');

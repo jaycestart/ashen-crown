@@ -1,4 +1,4 @@
-// PLAYVERSE 큰 배너 그림: 기사 둘이 함께. W=1600 H=720
+// RIFTARC 큰 배너 그림: 기사 둘이 함께. W=1600 H=720
 export default async({ev,shot,wait})=>{for(let i=0;i<60&&!await ev('AC.all');i++)await wait(300);
 await ev(`AC.hold=true;AC.start({lv:14,hp:9999});AC.lock(3);document.querySelector('#hud').style.display='none';window.look=(x,y,z,a,b,c,f)=>{const m=AC.cam;m.fov=f;for(let i=0;i<5;i++){m.position.set(x,y,z);m.lookAt(a,b,c);m.updateProjectionMatrix();m.updateMatrixWorld();AC.draw()}};
 window.pal=(id,x,z,yaw,look,n,t)=>{const P=AC.party,g=AC.g;P.ep=0;P.mate(id,{ep:0,n:'',p:[x,g.level.h(x,z),z,yaw,[n,0,Math.random(),1,t],0,1,0,0,look,3,14]});const m=P.mates.get(id);m.a.far(false);m.a.root.visible=true;m.a.root.rotation.y=yaw;for(let i=0;i<40;i++){m.a.update(1/60);m.a.root.updateMatrixWorld(true);m.cape.update(1/60,m.a,m.vel)}};0`);
