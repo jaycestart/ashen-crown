@@ -196,7 +196,7 @@ export class Actor{constructor(name,scale=1){const src=model(name);this.root=new
  // 멀면 가벼운 몸으로 바꾼다. 가까울 때 가벼운 몸은 그림자만 만든다
  far(b){if(this.isFar==b)return;this.isFar=b;this.mesh.visible=!b;this.low.material=b?this.mesh.material:GHOST;this.low.receiveShadow=b}
  hold(w,left){const b=this.bones[left?'hand_l':'hand_r'];b.add(w);if(left){w.position.set(0,.085,.03);w.rotation.set(Math.PI/2,0,Math.PI/2)}else{w.position.set(0,.085,.03);w.rotation.set(Math.PI/2,0,0)}this.wp=w;return w}
- play(n,{fade=.14,speed=1,once=false,at=0,restart=false}={}){const a=this.acts[n]??=this.mixer.clipAction(LIB.clips[n]);if(this.cur===a&&!restart){a.timeScale=speed;return a}const old=this.cur;a.reset();a.enabled=true;a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.timeScale=speed;a.time=at;a.setEffectiveWeight(1);a.play();if(old&&old!==a){if(fade)old.crossFadeTo(a,fade,false);else old.stop()}this.cur=a;this.name=n;return a}
+ play(n,{fade=.14,speed=1,once=false,at=0,restart=false}={}){const a=this.acts[n]??=this.mixer.clipAction(LIB.clips[n]);if(this.cur===a&&!restart){a.timeScale=speed;return a}const old=this.cur;this.seq=(this.seq||0)+1;this.once=once;a.reset();a.enabled=true;a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.timeScale=speed;a.time=at;a.setEffectiveWeight(1);a.play();if(old&&old!==a){if(fade)old.crossFadeTo(a,fade,false);else old.stop()}this.cur=a;this.name=n;return a}
  update(dt){this.mixer.update(dt)}
  dispose(){this.root.removeFromParent();this.mixer.stopAllAction();this.mesh.material.dispose();this.mesh.skeleton.dispose()}}
 export const dur=n=>LIB.clips[n].duration;

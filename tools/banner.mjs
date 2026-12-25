@@ -1,0 +1,9 @@
+// PLAYVERSE 큰 배너 그림: 기사 둘이 함께. W=1600 H=720
+export default async({ev,shot,wait})=>{for(let i=0;i<60&&!await ev('AC.all');i++)await wait(300);
+await ev(`AC.hold=true;AC.start({lv:14,hp:9999});AC.lock(3);document.querySelector('#hud').style.display='none';window.look=(x,y,z,a,b,c,f)=>{const m=AC.cam;m.fov=f;for(let i=0;i<5;i++){m.position.set(x,y,z);m.lookAt(a,b,c);m.updateProjectionMatrix();m.updateMatrixWorld();AC.draw()}};
+window.pal=(id,x,z,yaw,look,n,t)=>{const P=AC.party,g=AC.g;P.ep=0;P.mate(id,{ep:0,n:'',p:[x,g.level.h(x,z),z,yaw,[n,0,Math.random(),1,t],0,1,0,0,look,3,14]});const m=P.mates.get(id);m.a.far(false);m.a.root.visible=true;m.a.root.rotation.y=yaw;for(let i=0;i<40;i++){m.a.update(1/60);m.a.root.updateMatrixWorld(true);m.cape.update(1/60,m.a,m.vel)}};0`);
+// 숲길: 앞을 보고 선 기사들
+await ev(`AC.g.toField({x:-20,z:96},-1.8);AC.step(60);{const p=AC.g.p.pos,y=AC.g.p.a.root.rotation.y,s=Math.sin(y),c=Math.cos(y),w=(r,f)=>[p.x+s*f+c*r,p.z+c*f-s*r];const a=w(1.35,-.5),b=w(-1.5,-.9);pal(1,...a,y-.15,3,'Sword_Idle',.4);pal(2,...b,y+.2,2,'Sword_Idle',.9);const e=w(1.9,4.3),t=w(1.75,0);look(e[0],p.y+.95,e[1],t[0],p.y+1.35,t[1],40)}0`);await shot('b1');
+// 잿빛 왕 앞에 선 기사들
+await ev(`AC.g.enter('gate',0);{const g=AC.g,r=g.dun.rooms[5];g.p.pos.set(r.x,0,r.z);g.p.inv=99;AC.step(100)}0`);
+for(const[n,sd,hi]of[['b2',1,1.15],['b3',-1,1.6]])await ev(`{const g=AC.g,b=g.boss.pos,p=g.p.pos;let dx=b.x-p.x,dz=b.z-p.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const P=(f,r)=>[b.x-dx*f+dz*r,b.z-dz*f-dx*r],y=Math.atan2(dx,dz);const m=P(4,-.6);p.x=m[0];p.z=m[1];g.p.yaw=y;g.p.a.root.position.set(p.x,0,p.z);g.p.a.root.rotation.y=y;g.p.a.far(false);g.cape.fresh=true;g.p.a.root.updateMatrixWorld(true);for(let i=0;i<50;i++)g.cape.update(1/60,g.p.a,g.p.vel);const q=P(4.3,1.1),u=P(3.6,2.7);pal(1,...q,y-.12,3,'Sword_Idle',.4);pal(2,...u,y-.4,2,'Sword_Idle',1);const e=P(8,${sd}*1.2+.6),t=P(0,${sd}>0?-1.9:-1.5);look(e[0],${hi},e[1],t[0],1.75,t[1],44)}0`),await shot(n)}
