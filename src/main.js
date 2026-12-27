@@ -44,7 +44,7 @@ function draw(dt){const dun=!!g.dun&&g.state=='play',sc=dun?sD:sF,p=g.state=='pl
 const gl=r.getContext(),TQ=gl.getExtension('EXT_disjoint_timer_query_webgl2'),GP={q:[],a:[],n:0,ms:0};
 function gpuIn(){if(!TQ||++GP.n%5||GP.q.length>3)return null;const q=gl.createQuery();gl.beginQuery(TQ.TIME_ELAPSED_EXT,q);return q}
 function gpuOut(q){if(q){gl.endQuery(TQ.TIME_ELAPSED_EXT);q.at=scale;GP.q.push(q)}while(GP.q[0]&&gl.getQueryParameter(GP.q[0],gl.QUERY_RESULT_AVAILABLE)){const o=GP.q.shift();if(!gl.getParameter(TQ.GPU_DISJOINT_EXT)&&o.at==scale)GP.a.push(gl.getQueryParameter(o,gl.QUERY_RESULT)/1e6);gl.deleteQuery(o)}}
-let bad=0,calm=0,low=0,good=0,lvAt=0,lock30=0,told=false,trial=null;const setScale=v=>{v=Math.max(.7,Math.min(1,v));if(Math.abs(v-scale)<.015)return;scale=v;dirty=true;GP.a.length=0;calm=2};
+let bad=0,calm=0,low=0,good=0,lvAt=0,lock30=0,told=false,trial=null,tried=-1e9,gap=4000;const setScale=v=>{v=Math.max(.7,Math.min(1,v));if(Math.abs(v-scale)<.015)return;scale=v;dirty=true;GP.a.length=0;calm=2};
 const setAuto=v=>{auto=v;lvAt=performance.now();low=good=0;quality();GP.a.length=0;calm=3};
 function adapt(ms){if(!all||ms>70)return;acc+=ms;n++;if(ms>21)bad++;if(acc<1000)return;const a=acc/n,b=bad/n;acc=n=bad=0;const G=GP.a.splice(0).sort((x,y)=>x-y);if(G.length>3)GP.ms=G[G.length>>1];const g1=G.length>3?GP.ms:0;
  $('#fps').textContent=`${Math.round(1000/a)} fps · ${Math.round(scale*100)}% · ${['','낮음','중간','높음'][lvl]}${g1?' · 그래픽 '+g1.toFixed(0)+'ms':''}`;
@@ -53,8 +53,8 @@ function adapt(ms){if(!all||ms>70)return;acc+=ms;n++;if(ms>21)bad++;if(acc<1000)
  const at30=a>31.5&&a<35.5&&b>.9&&g1<25;lock30=at30?lock30+1:0;if(lock30>4&&!told&&g.state=='play'){told=true;navigator.getBattery?.().then(q=>{if(!q.charging)ui.toast('배터리 절약 때문에 30프레임으로 묶여 있어요.<br>충전기를 꽂으면 부드러워져요',8)}).catch(()=>{})}
  if(calm>0){calm--;return}const slow=a>18.4&&b>.12,up=k=>performance.now()-lvAt>k;
  if(TQ){if(!g1)return;
-  if(slow&&!at30&&g1>11&&g1>a*.5){good=0;if(scale>.7)setScale(scale*Math.max(.82,Math.sqrt(10/g1)));else if(!S.q&&auto>1&&++low>3)setAuto(auto-1)}
-  else{low=0;if(scale<1){if(g1*1.17<(at30?25:9.5)||(!slow&&g1*1.17<11.5))setScale(scale*1.08+.005)}else if(!S.q&&auto<2&&g1<6&&++good>8&&up(45000))setAuto(auto+1)}return}
+  if(slow&&!at30&&g1>11&&g1>a*.5){good=0;gap=performance.now()-tried<9000?Math.min(gap*3,90000):4000;if(scale>.7)setScale(scale*Math.max(.82,Math.sqrt(10/g1)));else if(!S.q&&auto>1&&++low>3)setAuto(auto-1)}
+  else{low=0;if(scale<1){if(g1*1.17<(at30?25:9.5)||(!slow&&g1*1.17<11.5))setScale(scale*1.08+.005);else if(a<17.6&&g1<14&&performance.now()-tried>gap){tried=performance.now();setScale(scale*1.08+.005)}}else if(!S.q&&auto<2&&g1<6&&++good>8&&up(45000))setAuto(auto+1)}return}
  // 시간을 잴 수 없는 그래픽카드: 낮춰 보고 나아지지 않으면 되돌린다
  if(trial){const t=trial;trial=null;if(a>t.a*.92){setScale(t.s);lvAt=performance.now();return}}
  if(slow&&!lock30&&scale>.7&&up(30000)){trial={a,s:scale};setScale(scale*.88)}else if(!slow&&scale<1&&++good>5){good=0;setScale(scale*1.06)}}
