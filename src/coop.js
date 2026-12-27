@@ -1,4 +1,5 @@
 // 친구와 함께 하기: 방장이 적을 움직이고 모두에게 알린다. 기사는 각자 움직이고, 맞았는지도 각자 정한다. 보상도 각자 받는다
+import {T} from './touch.js';
 import * as THREE from 'three';
 import {LINK} from './link.js';
 import {Actor,weapon,capeColor} from './chars.js';
@@ -17,10 +18,10 @@ export class Coop{constructor(g,ui,me){this.g=g;this.ui=ui;this.who=me;this.link
  many(){return this.here.length>0}
  name(){return LINK.cleanName(this.who()||(this.nick||='기사'+(10+Math.floor(Math.random()*90))))}
  // 메뉴 한 장: 제목 화면과 Esc 메뉴에서 함께 쓴다
- rows(play){const g=this.g,num=this.num||'';if(!this.link)return[{h:'방 만들기',r:'번호를 친구에게 알려 주기',act:()=>this.make()},{h:'번호로 들어가기',r:`<span class="num">${(num+'____').slice(0,4).split('').join(' ')}</span>`,typ:c=>{this.num=c?(num+c).slice(-4):num.slice(0,-1);if(this.num.length==4&&c)this.join(this.num)},act:()=>num.length==4?this.join(num):this.tell('이 칸에서 숫자 네 자리를 누르세요')}];
+ rows(play){const g=this.g,num=this.num||'';if(!this.link)return[{h:'방 만들기',r:'번호를 친구에게 알려 주기',act:()=>this.make()},{h:'번호로 들어가기',r:`<span class="num">${(num+'____').slice(0,4).split('').join(' ')}</span>`,typ:c=>{this.num=c?(num+c).slice(-4):num.slice(0,-1);if(this.num.length==4&&c)this.join(this.num)},act:()=>num.length==4?this.join(num):this.tell(T.on?'아래 숫자 단추로 네 자리를 누르세요':'이 칸에서 숫자 네 자리를 누르세요')}];
   return[...(this.host&&play?[{h:'모험 시작',r:this.names.size?`${this.names.size+1}명`:'혼자 먼저 시작해도 돼요',dis:!this.code,act:play}]:[]),{h:'방 나가기',act:()=>{this.leave();this.redraw()}}]}
  desc(){const L=this.link?[[0,this.host?this.name()+' (나)':this.names.get(0)],...(this.host?[...this.names]:[...this.mates.values()].filter(m=>m.id).map(m=>[m.id,m.name])),...(this.host||!this.names.size?[]:[[9,this.name()+' (나)']])].filter(x=>x[1]):[];
-  return(this.host&&this.code?`<h2>방 번호</h2><p class="code">${this.code}</p>`:'<h2>친구와 함께 하기</h2>')+(this.msg?`<p class="g">${this.msg}</p>`:'')+(L.length?`<ul>${L.map(([i,n])=>`<li style="color:${COL[i]||'#fff'}">${n}</li>`).join('')}</ul>`:'')+'<p class="dim">네 명까지 함께 싸울 수 있어요. 던전은 다 같이 들어가고, 아이템과 경험치는 각자 받아요. 쓰러진 친구 옆에서 F 를 누르면 일으킬 수 있어요.</p>'}
+  return(this.host&&this.code?`<h2>방 번호</h2><p class="code">${this.code}</p>`:'<h2>친구와 함께 하기</h2>')+(this.msg?`<p class="g">${this.msg}</p>`:'')+(L.length?`<ul>${L.map(([i,n])=>`<li style="color:${COL[i]||'#fff'}">${n}</li>`).join('')}</ul>`:'')+'<p class="dim">네 명까지 함께 싸울 수 있어요. 던전은 다 같이 들어가고, 아이템과 경험치는 각자 받아요. 쓰러진 친구 옆에서 '+(T.on?'큰 단추를':'F 를')+' 누르면 일으킬 수 있어요.</p>'}
  // ---------- 방 ----------
  redraw(){if(this.ui.scr?.party||this.ui.scr?.tabs?.[this.ui.scr.tab]?.party)this.ui.draw()}
  tell(t){this.msg=t;this.redraw()}

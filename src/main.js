@@ -8,17 +8,18 @@ import {start as sound,suspend,vol} from './audio.js';
 import * as P from './rpg.js';
 import {account} from './account.js';
 import {Coop} from './coop.js';
+import {T,touch} from './touch.js';
 const $=q=>document.querySelector(q),wait=()=>new Promise(r=>setTimeout(r)),say=(t,k)=>{$('#ld').textContent=t;$('#lb').style.width=k+'%'};
 const hash=new URLSearchParams(location.search);
 // 화질: 픽셀 수 상한(백만), 풀 포기, 진짜 나무 거리, 그림자 크기
-const QL=[null,{px:.9,gn:110,gr:22,near:26,sh:1024},{px:1.45,gn:210,gr:30,near:36,sh:1536},{px:2.6,gn:330,gr:38,near:52,sh:2048}];
-const S={q:0,fps:false,apply(){localStorage.setItem('ashen-crown-set',JSON.stringify({q:S.q,fps:S.fps,m:vol.m,s:vol.s}));quality()}};try{const o=JSON.parse(localStorage.getItem('ashen-crown-set'));if(o){S.q=o.q;S.fps=o.fps;vol.m=o.m;vol.s=o.s}}catch(e){}
+const QL=[{px:.6,gn:55,gr:15,near:15,sh:768},{px:.9,gn:110,gr:22,near:26,sh:1024},{px:1.45,gn:210,gr:30,near:36,sh:1536},{px:2.6,gn:330,gr:38,near:52,sh:2048}];
+const PH=T.phone,S={q:0,fps:false,full:true,fs(){const d=document.documentElement;if(S.full&&T.phone&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},apply(){localStorage.setItem('ashen-crown-set',JSON.stringify({q:S.q,fps:S.fps,full:S.full,m:vol.m,s:vol.s}));quality()}};try{const o=JSON.parse(localStorage.getItem('ashen-crown-set'));if(o){S.q=o.q;S.fps=o.fps;S.full=o.full!==false;vol.m=o.m;vol.s=o.s}}catch(e){}
 const r=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:!hash.has('noaa'),powerPreference:'high-performance',stencil:false});r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.18;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.shadowMap.autoUpdate=false;r.info.autoReset=false;
 const cam=new THREE.PerspectiveCamera(56,1,.12,640),sF=new THREE.Scene(),sD=new THREE.Scene();
-let auto=2,scale=1,W=1,H=1,dirty=true,field,g,ui,lvl=2;
-function quality(){lvl=S.q||auto;const q=QL[lvl];if(field){field.q.nearR=q.near;field.q.gn=q.gn;field.q.gr=q.gr;field.lx=1e9}for(const l of lights)if(l.shadow.mapSize.x!=q.sh){l.shadow.mapSize.set(q.sh,q.sh);l.shadow.map?.dispose();l.shadow.map=null}dirty=true;$('#fps').hidden=!S.fps}
+let auto=PH?1:2,scale=1,W=1,H=1,dirty=true,field,g,ui,lvl=2;
+function quality(){lvl=S.q?S.q%4:auto;const q=QL[lvl];if(field){field.q.nearR=q.near;field.q.gn=q.gn;field.q.gr=q.gr;field.lx=1e9}for(const l of lights)if(l.shadow.mapSize.x!=q.sh){l.shadow.mapSize.set(q.sh,q.sh);l.shadow.map?.dispose();l.shadow.map=null}dirty=true;$('#fps').hidden=!S.fps}
 // 해상도는 그리기 바로 직전에만 바꾼다(그린 뒤 바꾸면 빈 화면이 깜빡인다)
-function size(){dirty=false;W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,Math.sqrt(QL[lvl].px*1e6/(W*H)))*scale;r.setPixelRatio(d);r.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();g?.fx.a.u.hh&&(g.fx.a.u.hh.value=g.fx.s.u.hh.value=H*d/(2*Math.tan(cam.fov*Math.PI/360)))}
+function size(){dirty=false;W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,Math.sqrt(QL[lvl].px*1e6/(W*H)))*scale;r.setPixelRatio(d);r.setSize(W,H,false);cam.aspect=W/H;cam.fov=W<H?72:56;cam.updateProjectionMatrix();g?.fx.a.u.hh&&(g.fx.a.u.hh.value=g.fx.s.u.hh.value=H*d/(2*Math.tan(cam.fov*Math.PI/360)))}
 addEventListener('resize',()=>dirty=true);
 const lights=[];function sun(sc,c,i,sz){const d=new THREE.DirectionalLight(c,i);d.castShadow=true;d.shadow.mapSize.set(1536,1536);const k=d.shadow.camera;k.left=k.bottom=-sz;k.right=k.top=sz;k.near=1;k.far=190;d.shadow.bias=-.0005;d.shadow.normalBias=.045;d.userData.sz=sz;sc.add(d,d.target);lights.push(d);return d}
 const Lf=sun(sF,0xffd2a0,4.3,34),Ld=sun(sD,0xb4c4e4,1.5,20),dv=new THREE.Vector3(-.35,.9,.28).normalize();
@@ -31,6 +32,7 @@ const own1=new THREE.PointLight(0xffc890,13,15,1.5);sD.add(own1);function lamps(
 const K={};const MAP={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',ArrowLeft:'camL',ArrowRight:'camR',ArrowUp:'camU',ArrowDown:'camD',ShiftLeft:'roll',ShiftRight:'roll',KeyK:'roll'},PR={KeyF:'atk',KeyJ:'atk',ShiftLeft:'roll',ShiftRight:'roll',KeyK:'roll',Space:'jump',KeyQ:'s0',KeyE:'s1',KeyR:'s2',Digit1:'pot',Digit2:'mpot',Tab:'tab',Enter:'act'};
 addEventListener('keydown',e=>{if(e.ctrlKey&&!/Key[WASD]/.test(e.code)||e.metaKey||/^F\d+$/.test(e.key))return;if(!booted)return;e.preventDefault();sound();const c=e.code;if(ui.scr){if(!e.repeat||/KeyW|KeyS|Arrow/.test(c))ui.key(c);for(const k in K)K[k]=false;return}if(MAP[c])K[MAP[c]]=true;if(e.repeat&&c!='KeyF'&&c!='KeyJ')return;if(PR[c])return g.press(PR[c]);if(g.state!='play'||g.p.st=='dead')return;if(c=='Escape')ui.pause(0);else if(c=='KeyI')ui.pause(0);else if(c=='KeyT')ui.pause(1);else if(c=='KeyM')ui.pause(2)});
 addEventListener('keyup',e=>{if(MAP[e.code])K[MAP[e.code]]=false});addEventListener('blur',()=>{for(const k in K)K[k]=false;if(g?.state=='play'&&!ui.scr&&g.p.st!='dead'&&!window.AC.hold)ui.pause(0)});document.addEventListener('visibilitychange',()=>suspend(document.hidden));
+const tch=touch({K,ui:()=>ui,game:()=>g,sound,ready:()=>booted,onMode(){if(ui?.scr)ui.draw();if(ui)ui.c['#act']=ui.c['#sp']=null}});let full1=false;addEventListener('click',()=>{if(T.on&&!full1&&ui?.scr?.cls=='title'){full1=true;S.fs()}},true);document.addEventListener('visibilitychange',()=>{if(document.hidden&&T.on&&g?.state=='play'&&!ui.scr&&!g.net&&g.p.st!='dead'&&!window.AC.hold)ui.pause(0)});
 let booted=false,last=0,acc=0,n=0,fr=0;const ahead=new THREE.Vector3;
 let party;function title(){g.state='title';party?.leave();g.net=null;g.clearFoes();if(g.dun){for(const c of g.dun.chests)c.g.removeFromParent();g.dun.dispose();g.dun=null;g.level=field;if(g.p)g.move(sF)}ui.title(async(s,done)=>{if(!all){ui.close();$('#load').hidden=false;while(!all)await new Promise(r=>setTimeout(r,60));$('#load').hidden=true}ui.close();ui.fade(()=>{s||=P.load()||P.fresh();g.begin(s);ui.level(g);if(s.time<3)setTimeout(()=>ui.banner('여명 마을','노란 ◆ 표시를 따라가세요'),700);done?done():party.link&&party.host&&party.live()})})}
 // 계정: 제목 화면 칸, 기록이 바뀌면 제목으로, 주기적인 저장
@@ -38,7 +40,7 @@ const home=()=>{if(!ui.scr?.home)return;const k=h=>h=='계정'?'로그인':h,was
 const link=()=>account({swap(){if(!g)return;for(const k in K)K[k]=false;const was=g.state=='play';if(was){ui.close();title()}else if(ui.scr?.cls=='title')ui.title(ui.start);if(was)window.PV.toast('기록이 바뀌어 처음 화면으로 돌아왔어요')},change(u){Acc.user=u;home()}});
 const keep=()=>{if(g?.state=='play'&&g.s)P.save(g.s)};setInterval(()=>{if(!window.AC.hold&&!window.PV?.isOpen)keep()},15000);document.addEventListener('visibilitychange',()=>{if(document.hidden)keep()});addEventListener('pagehide',keep);
 function step(dt){if(window.PV?.isOpen&&g.state=='play'){for(const k in K)K[k]=false;if(!g.net)return}if(g.state=='play'){if(!ui.scr||g.p.st=='dead'||g.net){g.update(dt);g.updCam(dt)}else G.time.value+=dt}else{G.time.value+=dt;const t=G.time.value*.03,x=Math.sin(t)*9,z=112+Math.cos(t)*4;cam.position.set(-6+x*.4,field.h(-6,102)+3.2,z-14);cam.lookAt(2,field.h(0,150)+4.5,152);field.update(dt,tmp.set(-3,0,106));if(fr%20==0)g.fires=g.fx.fires(field.fires,{x:0,z:140});g.fx.update(dt)}}
-function draw(dt){const dun=!!g.dun&&g.state=='play',sc=dun?sD:sF,p=g.state=='play'?g.p.pos:cam.position;if(dirty)size();cam.getWorldDirection(ahead);ahead.y=0;ahead.setLength(dun?5:g.state=='play'?16:30);const every=lvl==3?1:2;if(fr%every==0){dun?follow(Ld,dv,p,ahead):follow(Lf,SUN,p,ahead);r.shadowMap.needsUpdate=true}lamps(dun?PD:PF,g.fires,dt);if(dun)own1.position.set(p.x,2.9,p.z);r.info.reset();const gq=gpuIn();r.render(sc,cam);gpuOut(gq);if(g.state=='play')ui.hud(g,cam,dt,W,H);fr++}
+function draw(dt){const dun=!!g.dun&&g.state=='play',sc=dun?sD:sF,p=g.state=='play'?g.p.pos:cam.position;if(dirty)size();cam.getWorldDirection(ahead);ahead.y=0;ahead.setLength(dun?5:g.state=='play'?16:30);const every=lvl==3?1:lvl?2:3;if(fr%every==0){dun?follow(Ld,dv,p,ahead):follow(Lf,SUN,p,ahead);r.shadowMap.needsUpdate=true}lamps(dun?PD:PF,g.fires,dt);if(dun)own1.position.set(p.x,2.9,p.z);r.info.reset();const gq=gpuIn();r.render(sc,cam);gpuOut(gq);if(g.state=='play')ui.hud(g,cam,dt,W,H);fr++}
 // 화질 맞추기: 프레임 수만 보면 절전 모드(크롬이 30프레임으로 묶음)나 다른 프로그램 탓에도 화질을 낮추게 된다.
 // 그래픽카드가 실제로 쓴 시간을 재서, 정말 그래픽이 버거울 때만 낮추고 여유가 생기면 되돌린다
 const gl=r.getContext(),TQ=gl.getExtension('EXT_disjoint_timer_query_webgl2'),GP={q:[],a:[],n:0,ms:0};
@@ -46,19 +48,20 @@ function gpuIn(){if(!TQ||++GP.n%5||GP.q.length>3)return null;const q=gl.createQu
 function gpuOut(q){if(q){gl.endQuery(TQ.TIME_ELAPSED_EXT);q.at=scale;GP.q.push(q)}while(GP.q[0]&&gl.getQueryParameter(GP.q[0],gl.QUERY_RESULT_AVAILABLE)){const o=GP.q.shift();if(!gl.getParameter(TQ.GPU_DISJOINT_EXT)&&o.at==scale)GP.a.push(gl.getQueryParameter(o,gl.QUERY_RESULT)/1e6);gl.deleteQuery(o)}}
 let bad=0,calm=0,low=0,good=0,lvAt=0,lock30=0,told=false,trial=null,tried=-1e9,gap=4000;const setScale=v=>{v=Math.max(.7,Math.min(1,v));if(Math.abs(v-scale)<.015)return;scale=v;dirty=true;GP.a.length=0;calm=2};
 const setAuto=v=>{auto=v;lvAt=performance.now();low=good=0;quality();GP.a.length=0;calm=3};
-function adapt(ms){if(!all||ms>70)return;acc+=ms;n++;if(ms>21)bad++;if(acc<1000)return;const a=acc/n,b=bad/n;acc=n=bad=0;const G=GP.a.splice(0).sort((x,y)=>x-y);if(G.length>3)GP.ms=G[G.length>>1];const g1=G.length>3?GP.ms:0;
- $('#fps').textContent=`${Math.round(1000/a)} fps · ${Math.round(scale*100)}% · ${['','낮음','중간','높음'][lvl]}${g1?' · 그래픽 '+g1.toFixed(0)+'ms':''}`;
+function adapt(ms){if(!all||ms>(PH?300:70))return;acc+=ms;n++;if(ms>21)bad++;if(acc<1000)return;const a=acc/n,b=bad/n;acc=n=bad=0;const G=GP.a.splice(0).sort((x,y)=>x-y);if(G.length>3)GP.ms=G[G.length>>1];const g1=G.length>3?GP.ms:0;
+ $('#fps').textContent=`${Math.round(1000/a)} fps · ${Math.round(scale*100)}% · ${['가장 낮음','낮음','중간','높음'][lvl]}${g1?' · 그래픽 '+g1.toFixed(0)+'ms':''}`;
  // 여유가 있는데도 30프레임에 딱 붙어 있으면 절전 모드다. 한 번만 알려 준다
  // (30프레임일 때는 그래픽카드도 천천히 일해서 시간이 길게 나온다)
  const at30=a>31.5&&a<35.5&&b>.9&&g1<25;lock30=at30?lock30+1:0;if(lock30>4&&!told&&g.state=='play'){told=true;navigator.getBattery?.().then(q=>{if(!q.charging)ui.toast('배터리 절약 때문에 30프레임으로 묶여 있어요.<br>충전기를 꽂으면 부드러워져요',8)}).catch(()=>{})}
  if(calm>0){calm--;return}const slow=a>18.4&&b>.12,up=k=>performance.now()-lvAt>k;
  if(TQ){if(!g1)return;
-  if(slow&&!at30&&g1>11&&g1>a*.5){good=0;gap=performance.now()-tried<9000?Math.min(gap*3,90000):4000;if(scale>.7)setScale(scale*Math.max(.82,Math.sqrt(10/g1)));else if(!S.q&&auto>1&&++low>3)setAuto(auto-1)}
+  if(slow&&!at30&&g1>11&&g1>a*.5){good=0;gap=performance.now()-tried<9000?Math.min(gap*3,90000):4000;if(scale>.7)setScale(scale*Math.max(.82,Math.sqrt(10/g1)));else if(!S.q&&auto>(PH?0:1)&&++low>3)setAuto(auto-1)}
   else{low=0;if(scale<1){if(g1*1.17<(at30?25:9.5)||(!slow&&g1*1.17<11.5))setScale(scale*1.08+.005);else if(a<17.6&&g1<14&&performance.now()-tried>gap){tried=performance.now();setScale(scale*1.08+.005)}}else if(!S.q&&auto<2&&g1<6&&++good>8&&up(45000))setAuto(auto+1)}return}
  // 시간을 잴 수 없는 그래픽카드: 낮춰 보고 나아지지 않으면 되돌린다
  if(trial){const t=trial;trial=null;if(a>t.a*.92){setScale(t.s);lvAt=performance.now();return}}
- if(slow&&!lock30&&scale>.7&&up(30000)){trial={a,s:scale};setScale(scale*.88)}else if(!slow&&scale<1&&++good>5){good=0;setScale(scale*1.06)}}
-function loop(t){requestAnimationFrame(loop);if(window.AC.hold){last=t;return}const ms=t-last;last=t;if(ms<=0||ms>400)return;if(!document.hidden)adapt(ms);const dt=Math.min(.05,ms/1000),T=window.AC.tm;if(!T){step(dt);return draw(dt)}const a=performance.now(),pr=r.info.programs.length,ge=r.info.memory.geometries,tx=r.info.memory.textures,en=g.en.length;step(dt);const b=performance.now();draw(dt);T.push([ms,b-a,performance.now()-b,r.info.programs.length-pr,r.info.memory.geometries-ge,r.info.memory.textures-tx,g.en.length-en,scale])}
+ if(PH&&slow&&!lock30&&scale<=.76&&!S.q&&auto>0&&up(5000)){setAuto(auto-1);setScale(1);return}
+ if(slow&&!lock30&&scale>.7&&up(PH?5000:30000)){trial={a,s:scale};setScale(scale*.88)}else if(!slow&&scale<1&&++good>5){good=0;setScale(scale*1.06)}}
+function loop(t){requestAnimationFrame(loop);if(window.AC.hold){last=t;return}const ms=t-last;last=t;if(ms<=0||ms>400)return;if(!document.hidden)adapt(ms);const dt=Math.min(.05,ms/1000),T=window.AC.tm;if(!T){tch.tick(dt);step(dt);return draw(dt)}const a=performance.now(),pr=r.info.programs.length,ge=r.info.memory.geometries,tx=r.info.memory.textures,en=g.en.length;step(dt);const b=performance.now();draw(dt);T.push([ms,b-a,performance.now()-b,r.info.programs.length-pr,r.info.memory.geometries-ge,r.info.memory.textures-tx,g.en.length-en,scale])}
 // 함께 할 때는 다른 창을 보고 있어도 세상이 멈추지 않게 한다
 {const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));let t=0;w.onmessage=()=>{const n=performance.now(),d=Math.min(.25,(n-t)/1000);t=n;if(document.hidden&&g?.net&&!window.AC.hold){last=n;for(let k=d;k>0;k-=.05)step(Math.min(.05,k))}}}
 let all=false;
@@ -75,5 +78,5 @@ async function boot(){const T=performance.now();quality();size();say('기사와 
  for(const m in MADE)(g.pool[m]||=[]).push(...MADE[m]);
  all=true;window.AC.all=true}
 function warm(sc){const L=[];sc.traverse(o=>{if(o.isLight||!(o.isMesh||o.isPoints||o.isGroup||o.isLine))return;L.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});const w=r.domElement.width,h=r.domElement.height;r.setPixelRatio(1);r.setSize(160,90,false);r.shadowMap.needsUpdate=true;r.render(sc,cam);for(const[o,v,f]of L){o.visible=v;o.frustumCulled=f}dirty=true}
-const mk=[];const mark=n=>mk.push(n+' '+Math.round(performance.now()));window.AC={mk,hold:hash.has('hold'),ready:false,get g(){return g},get ui(){return ui},get field(){return field},get party(){return party},gpu:{get log(){return GP.a}},K,P,cam,r,S,lock(l,v=1){S.q=l;scale=v;quality()},step(n=1,dt=1/60){for(let i=0;i<n;i++)step(dt)},draw(){draw(1/60)},info:()=>({...r.info.render,scale,lvl,px:r.domElement.width+'x'+r.domElement.height}),start(s){ui.close();g.begin(Object.assign(P.fresh(),s));ui.level(g)}};
+const mk=[];const mark=n=>mk.push(n+' '+Math.round(performance.now()));window.AC={mk,T,hold:hash.has('hold'),ready:false,get g(){return g},get ui(){return ui},get field(){return field},get party(){return party},gpu:{get log(){return GP.a}},K,P,cam,r,S,lock(l,v=1){S.q=l;scale=v;quality()},step(n=1,dt=1/60){for(let i=0;i<n;i++)step(dt)},draw(){draw(1/60)},info:()=>({...r.info.render,scale,lvl,px:r.domElement.width+'x'+r.domElement.height}),start(s){ui.close();g.begin(Object.assign(P.fresh(),s));ui.level(g)}};
 boot().catch(e=>{console.error(e);$('#ld').textContent='불러오지 못했습니다: '+e.message});
