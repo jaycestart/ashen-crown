@@ -58,3 +58,12 @@ body.touch{--u:clamp(50px,13.6vmin,72px);--l:max(10px,env(safe-area-inset-left))
  .touch #menu:not(.title) .cols:not(.one){grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:8px}.touch #menu.tabs .box{height:min(100%,860px)}.touch .det{border-top:1px solid #4d432f}.touch nav a{padding:0 11px;font-size:15px}.touch #menu.help .cols:not(.one){grid-template-rows:auto minmax(0,1fr)}.touch .map{max-height:none;width:min(100%,38vh)}.touch #load b{font-size:38px}.touch #menu.title{background:linear-gradient(#08090b30,#08090be0 60%);place-items:end center}.touch #menu.title .box{margin:0 0 3vh}.touch #menu footer .g{width:100%;margin:0;order:-1}}
 @media(max-width:560px){#load b{font-size:36px}#load u{width:240px}}
 @media(orientation:landscape) and (max-height:520px){.touch #menu .box{position:relative}.touch #menu.tabs h1{position:absolute;right:20px;top:18px}.touch #menu.tabs .sub{display:none}.touch #menu.tabs nav{margin:0;padding-right:110px}.touch #menu.tabs .cols{margin-top:6px}.touch .map{max-height:none;height:100%;width:auto}.touch #menu.tabs .det:has(.map){overflow:hidden;padding:0}}
+
+/* 분노·특성·현상금 */
+#k5{transition:box-shadow .3s}#k5.rdy{border-color:#ffd45e;box-shadow:0 0 0 2px #ffd45e80,0 0 22px #ffb03cc0;animation:rdy .9s infinite alternate}#k5.on{border-color:#ff8a30;background:#6b2a0ad0}@keyframes rdy{to{box-shadow:0 0 0 4px #ffd45e40,0 0 30px #ffb03c}}
+#pops .pf{color:#ffe28a;font-size:26px}#bb{height:6px;margin-top:3px;border-width:0;background:#0b0a0990;--h:0}#bb i{background:linear-gradient(#ffe9a0,#d89a2a);filter:brightness(calc(1 + var(--h)*.6))}
+.eb.el{font-weight:700;font-size:13px}.eb.el u{width:104px;height:7px;position:relative}.eb.el u::after{content:'';position:absolute;left:0;bottom:-5px;height:3px;width:var(--b);background:#ffd45e}
+#bty{display:grid;gap:3px;text-align:right;font-size:13px;color:#cfc4ad}#bty u{text-decoration:none;color:#ffe09a;font-weight:700;margin-left:5px}
+.fx{margin-top:8px;padding:8px 12px;border-left:2px solid #ffb545;background:#ffb54514;color:#f1e0b8}.ef li b{font-weight:500;font-size:13px;text-align:right}.ic{display:inline-block;width:1.7em;font-size:22px}
+#menu.pick .box{width:min(880px,94vw)}#menu.pick .row{min-height:64px;font-size:19px}#menu.pick .row em{white-space:normal;text-align:right;font-size:14px;max-width:52%}#menu.pick .cols{grid-template-columns:1.5fr 1fr}
+.touch #k5{--x:1.5;--y:3.95}.touch #bty{display:none}.touch #menu.pick .row{min-height:56px}

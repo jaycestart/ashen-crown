@@ -1,0 +1,2 @@
+// 던전 방 섞임: 200번 만들어 종류를 센다
+export default async({ev,wait})=>{for(let i=0;i<60&&!await ev('AC.all');i++)await wait(300);console.log(await ev(`(()=>{AC.hold=true;AC.start({lv:9});const g=AC.g;g.enter('crypt',0);const D=g.dun.constructor,o={},T=performance.now();let t=0;for(let i=0;i<200;i++){const d=Object.create(D.prototype);d.id='crypt';let s=1+Math.floor(Math.random()*1e6);while(!d.plan(s)){s++;t++}const k=d.R.map(r=>r.kind[0]+r.kind[1]).join(' ');o[k]=(o[k]||0)+1}return '종류 '+JSON.stringify(o)+' 다시 '+t/200+' '+((performance.now()-T)/200).toFixed(1)+'ms'})()`))}

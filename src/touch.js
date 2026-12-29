@@ -5,13 +5,13 @@ export const T={on:false,phone:MT&&!/Windows NT|CrOS/.test(navigator.userAgent)}
 const $=q=>document.querySelector(q),BT={atk:'⚔️',roll:'',jump:'',bag:'🎒',esc:'☰',tab:'◎'},NAME={atk:'공격',roll:'구르기',jump:'점프',bag:'가방',esc:'메뉴',tab:'대상'};
 export function touch({K,ui,game,sound,ready,onMode}){
  const h=$('#hud'),pad=document.createElement('div');pad.id='pad';pad.innerHTML='<div id="stick"><i></i></div>'+Object.keys(BT).map(k=>`<div class="tb" id="t-${k}" data-k="${k}" aria-label="${NAME[k]}"><em>${BT[k]||(k=='roll'?'<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8M20 5v7h-7" /></svg>':'<svg viewBox="0 0 24 24"><path d="M5 13l7-7 7 7M5 20l7-7 7 7" /></svg>')}</em><s>${NAME[k]}</s></div>`).join('');h.append(pad);
- [['k0','s0'],['k1','s1'],['k2','s2'],['k3','pot'],['k4','mpot'],['mini','map'],['sp','skill'],['act','act']].forEach(([i,k])=>$('#'+i).dataset.k=k);
+ [['k0','s0'],['k1','s1'],['k2','s2'],['k3','pot'],['k4','mpot'],['k5','fury'],['mini','map'],['sp','skill'],['act','act']].forEach(([i,k])=>$('#'+i).dataset.k=k);
  const st=$('#stick'),nub=st.firstChild,F=new Map,R=()=>Math.max(44,Math.min(68,Math.min(innerWidth,innerHeight)*.14));
  const mode=v=>{if(T.on==v)return;T.on=v;document.body.classList.toggle('touch',v);if(!v)clear();onMode(v)};
  const stop=()=>{K.on=K.run=false;K.x=K.y=0;st.classList.remove('on')};
  const clear=()=>{for(const f of F.values())f.el?.classList.remove('dn');F.clear();stop();K.roll=false};
  const playing=()=>{const g=game();return ready()&&!ui().scr&&g.state=='play'};
- const go={bag:()=>ui().pause(0),skill:()=>ui().pause(1),map:()=>ui().pause(2),esc:()=>ui().pause(5)};
+ const go={bag:()=>ui().pause(0),skill:()=>{const u=ui();if(!game().s.sp&&u.picks())u.perk();else u.pause(1)},map:()=>ui().pause(3),esc:()=>ui().pause(6)};
  const down=e=>{if(window.PV?.isOpen||e.target.closest?.('.pv-bg,.pv-pill'))return;mode(true);sound();if(!playing())return;e.preventDefault();const g=game();
   for(const t of e.changedTouches){const el=t.target.closest?.('[data-k]'),k=el?.dataset.k,f={k,el,x:t.clientX,y:t.clientY,ox:t.clientX,oy:t.clientY,t:performance.now()};
    if(k){el.classList.add('dn');if(go[k]){el.classList.remove('dn');if(g.p.st!='dead'){clear();go[k]()}return}if(k=='roll')K.roll=true;g.press(k=='act'&&g.p.st=='dead'?'atk':k);f.k=k}
