@@ -1,0 +1,5 @@
+// 넓은 세상: 지도와 지역별 화면, 길을 따라 걸을 수 있는지
+export default async({ev,shot,wait})=>{for(let i=0;i<120&&!await ev('AC.all');i++)await wait(300);await ev('AC.hold=true;AC.start({lv:30,q:3,time:9});AC.ui.perk=()=>{};0');
+console.log(await ev(`(()=>{const F=AC.field,o=[];o.push('나무 '+F.list.length+' 덤불 '+F.bushes.length+' 집 '+F.meshes.length);const c=document.createElement('canvas');return o.join()})()`));
+if(process.env.MAP){await ev(`{const i=document.createElement('img');i.src=AC.ui.fm.c.toDataURL();i.style='position:fixed;inset:0;height:100%;z-index:99';i.id='zz';document.body.append(i)}0`);await wait(400);await shot('map');await ev('zz.remove();0')}
+const V=(process.env.V||'S,SW,W,SE,E,NW,N,NE').split(',');for(const k of V){await ev(`(()=>{const g=AC.g,w=AC.P.WAY['w${k}']||{x:${k.split('_')[0]*1||0},z:${k.split('_')[1]*1||0}};g.toField(w);g.p.inv=1e9;const y=${process.env.YAW||0};g.p.yaw=g.cam_.yaw=y;g.cam_.pitch=.12;AC.step(${process.env.N||150});AC.draw();AC.draw()})();0`);await shot('r_'+k);console.log(k,await ev('JSON.stringify([AC.g.reg,AC.g.en.length,AC.info().calls,AC.info().triangles])'))}}

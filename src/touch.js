@@ -5,7 +5,7 @@ export const T={on:false,phone:MT&&!/Windows NT|CrOS/.test(navigator.userAgent)}
 const $=q=>document.querySelector(q),BT={atk:'⚔️',roll:'',jump:'',bag:'🎒',esc:'☰',tab:'◎'},NAME={atk:'공격',roll:'구르기',jump:'점프',bag:'가방',esc:'메뉴',tab:'대상'};
 export function touch({K,ui,game,sound,ready,onMode}){
  const h=$('#hud'),pad=document.createElement('div');pad.id='pad';pad.innerHTML='<div id="stick"><i></i></div>'+Object.keys(BT).map(k=>`<div class="tb" id="t-${k}" data-k="${k}" aria-label="${NAME[k]}"><em>${BT[k]||(k=='roll'?'<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8M20 5v7h-7" /></svg>':'<svg viewBox="0 0 24 24"><path d="M5 13l7-7 7 7M5 20l7-7 7 7" /></svg>')}</em><s>${NAME[k]}</s></div>`).join('');h.append(pad);
- [['k0','s0'],['k1','s1'],['k2','s2'],['k3','pot'],['k4','mpot'],['k5','fury'],['mini','map'],['sp','skill'],['act','act']].forEach(([i,k])=>$('#'+i).dataset.k=k);
+ [['k0','s0'],['k1','s1'],['k2','s2'],['k6','s3'],['k7','s4'],['k8','s5'],['k3','pot'],['k4','mpot'],['k5','fury'],['mini','map'],['sp','skill'],['act','act']].forEach(([i,k])=>$('#'+i).dataset.k=k);
  const st=$('#stick'),nub=st.firstChild,F=new Map,R=()=>Math.max(44,Math.min(68,Math.min(innerWidth,innerHeight)*.14));
  const mode=v=>{if(T.on==v)return;T.on=v;document.body.classList.toggle('touch',v);if(!v)clear();onMode(v)};
  const stop=()=>{K.on=K.run=false;K.x=K.y=0;st.classList.remove('on')};

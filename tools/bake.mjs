@@ -1,0 +1,4 @@
+// 땅 높이를 미리 계산해 assets/land.bin 으로. node tools/bake.mjs
+import {spawnSync} from 'child_process';import fs from 'fs';import {gzipSync} from 'zlib';import {landHash} from './land.mjs';import path from 'path';
+export default async({ev,wait})=>{for(let i=0;i<200&&!await ev('!!AC.field');i++)await wait(300);const b=await ev(`(async()=>{const {pack,NG}=await import('./src/world.js'),o=pack(AC.field,NG+1);let s='';for(let i=0;i<o.length;i+=32768)s+=String.fromCharCode(...o.subarray(i,i+32768));return btoa(s)})()`);const z=gzipSync(Buffer.from(b,'base64'),{level:9});fs.writeFileSync('assets/land.bin',z);fs.writeFileSync('assets/land.txt',landHash());console.log('land.bin',(z.length/1024|0)+'KB')};
+if(process.argv[1]&&path.resolve(process.argv[1])==path.resolve(import.meta.filename)){const r=spawnSync(process.execPath,['tools/shot.mjs','tools/bake.mjs','shots','index.html?hold&nobake'],{stdio:'inherit',env:{...process.env,MAX:'110'}});process.exit(r.status)}

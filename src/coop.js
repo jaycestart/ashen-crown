@@ -5,8 +5,10 @@ import {LINK} from './link.js';
 import {Actor,weapon,capeColor} from './chars.js';
 import {Cape} from './fx.js';
 import {play as snd,setMode} from './audio.js';
-import {rec,STEEL,EDGE} from './game.js';
+import {rec,wield} from './game.js';
 import * as P from './rpg.js';
+import {DUN} from './dungeon.js';
+import {JOBS,JOBL} from './jobs.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),r2=v=>Math.round(v*100)/100,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),num=v=>Number.isFinite(+v)?+v:0,HZ=1/15;
 const COL=['#ffd45e','#7fd0ff','#8fe08a','#ff9ac0'],CAPE=[null,0x2a5a9a,0x2f7a3a,0x8a3a6a],$=q=>document.querySelector(q);
 const an=a=>a.cur?[a.name,a.once?1:0,a.seq||0,r2(a.cur.timeScale),r2(a.cur.time)]:null;
@@ -46,7 +48,7 @@ export class Coop{constructor(g,ui,me){this.g=g;this.ui=ui;this.who=me;this.link
    if(o.t=='hello')return this.link.to(id,this.state());
    if(o.t=='m'){for(const q of this.names.keys())if(q!=id)this.link.to(q,{...o,id});return this.mate(id,o)}
    if(o.t=='hit'){const e=g.en.find(e=>e.nid==o.e),m=this.mates.get(id);if(!e||e.st=='dead'||!m)return;if(!e.co)e.tg=m;g.harm(e,Math.max(1,Math.min(1e6,num(o.n))),num(o.d),{big:o.b,kb:num(o.k)||2.2,frz:num(o.f),br:Math.min(60,num(o.br)),x:o.x,sub:o.s});return}
-   if(o.t=='go2'&&!g.dun&&P.WAY)return this.ui.fade(()=>{if(g.net==this&&!g.dun&&['crypt','mine','gate','arena'].includes(o.id)){this.ui.close();g.enter(o.id,Math.max(0,Math.min(o.id=='arena'?7:2,num(o.k)|0)))}});
+   if(o.t=='go2'&&!g.dun&&P.WAY)return this.ui.fade(()=>{if(g.net==this&&!g.dun&&Object.hasOwn(DUN,o.id)){this.ui.close();g.enter(o.id,Math.max(0,Math.min(o.id=='arena'?7:2,num(o.k)|0)))}});
    if(o.t=='out'&&g.dun)return this.ui.fade(()=>{if(g.net==this&&g.dun){this.ui.close();g.leave()}});
    if(o.t=='up')return o.to==0?g.raised():this.link.to(o.to,{t:'up'});return}
   if(o.t=='st'){this.hold=null;return this.sync(o)}if(!this.ok)return;if(this.hold&&(o.t=='e'||o.t=='w')){if(o.t=='e'&&o.a[0]=='lv'){this.hold=null}else{if(o.t=='e')this.hold.push(o);return}}
@@ -72,7 +74,7 @@ export class Coop{constructor(g,ui,me){this.g=g;this.ui=ui;this.who=me;this.link
  updG(e,dt){const g=this.g,n=e.net,a=e.a,k=1-Math.exp(-dt*13);g.aura(e,dt);if(e.st=='stun')e.t-=dt;a.u.fl.value=Math.max(0,a.u.fl.value-dt*5);if(n){const far=Math.hypot(n[0]-e.pos.x,n[1]-e.pos.z)>5;e.pos.x+=(n[0]-e.pos.x)*(far?1:k);e.pos.z+=(n[1]-e.pos.z)*(far?1:k);e.yaw+=wrap(n[2]-e.yaw)*k;e.up=(e.up||0)+(n[3]-(e.up||0))*k;if(e.up<.03)e.up=0}e.pos.y=g.level.h(e.pos.x,e.pos.z)+e.up;const d=D2(g.me.pos,e.pos);a.far(d>13);a.root.visible=d<75;if(!e.frz)a.update(dt);a.root.rotation.y=e.yaw}
  // ---------- 다른 기사 ----------
  mate(id,o){let m=this.mates.get(id);const g=this.g,[x,y,z,yaw,a,st,hp,vx,vz,look,rar,lv]=o.p;if(!m){m={id,mate:true,pos:V(x,y,z),vel:V(),st:'move',yaw,inv:0,sq:-1,here:false,tag:document.createElement('div')};m.tag.className='mt';m.tag.style.color=COL[id];$('#pops').append(m.tag);this.mates.set(id,m)}
-  m.name=LINK.cleanName(o.n);m.ep=o.ep;const key=look+'/'+rar;if(m.key!=key){m.key=key;m.a?.dispose();m.a=new Actor('hero'+Math.max(1,Math.min(4,look|0)));m.w=m.a.hold(weapon('sword',{steel:STEEL[rar]||STEEL[0],trim:rar==3?0xe0a840:0x8a6a35,glow:EDGE[rar]||0,gk:rar==3?1.6:rar?.7:0}));m.sq=-1;m.cape||=new Cape(g.scene);m.cape.color(CAPE[id]||capeColor(look)||0x7a1f1c);m.here=false}
+  m.name=LINK.cleanName(o.n);m.ep=o.ep;const key=look+'/'+rar+'/'+(o.p[12]|0);if(m.key!=key){m.key=key;m.a?.dispose();m.a=new Actor('hero'+Math.max(1,Math.min(4,look|0)));m.w=wield(m.a,JOBS[JOBL[o.p[12]|0]]||JOBS.none,Math.max(0,Math.min(5,rar|0)));m.sq=-1;m.cape||=new Cape(g.scene);m.cape.color(CAPE[id]||capeColor(look)||0x7a1f1c);m.here=false}
   const jump=D2(m.pos,{x,z})>5;m.pos.set(num(x),num(y),num(z));m.vel.set(num(vx),0,num(vz));m.yaw=num(yaw);m.st=st==2?'dead':st==1?'roll':'move';m.hp=num(hp);m.lv=lv;
   if(m.ep!=this.ep){this.hide(m);return}if(!m.here||m.sc!=g.scene){m.here=true;m.sc=g.scene;g.scene.add(m.a.root,m.cape.m);m.a.root.visible=true;m.cape.m.visible=true;m.cape.fresh=true;m.a.root.position.copy(m.pos)}else if(jump){m.a.root.position.copy(m.pos);m.cape.fresh=true}act(m,a);if(Array.isArray(o.F))this.replay(o.F,m)}
  hide(m){m.here=false;m.a?.root.removeFromParent();m.cape?.m.removeFromParent();m.tag.style.opacity=0}
@@ -83,7 +85,7 @@ export class Coop{constructor(g,ui,me){this.g=g;this.ui=ui;this.who=me;this.link
  tick(dt){const g=this.g,p=g.me,s=g.s;for(const m of this.mates.values())if(m.here){const q=m.a.root;m.pos.addScaledVector(m.vel,dt);const k=1-Math.exp(-dt*14);q.position.lerp(m.pos,k);q.rotation.y+=wrap(m.yaw-q.rotation.y)*Math.min(1,k*1.3);const d=D2(p.pos,q.position);m.a.far(d>16);q.visible=d<90;m.a.update(dt);if(d<25){q.updateMatrixWorld(true);m.cape.update(dt,m.a,m.vel)}m.cape.m.visible=d<25}
   if(this.host&&g.dun&&this.many()){if(g.all().every(q=>q.st=='dead')){this.wipe=(this.wipe||0)+dt;if(this.wipe>3){this.wipe=0;this.ui.toast('모두 쓰러졌다…',4);g.leave()}}else this.wipe=0}
   const hz=(this.host?[...this.names.keys()].some(i=>this.link.relay(i)):this.link.relay)?.22:HZ;this.t+=dt;if(this.t<hz||!this.ok)return;this.t=Math.min(hz,this.t-hz);const F=this.buf.slice(0,70);this.buf=[];
-  const me=[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.yaw+(p.spin||0)),an(p.a),p.st=='dead'?2:p.st=='roll'||p.inv>.1?1:0,r2(s.hp/g.d.hp),r2(p.vel.x),r2(p.vel.z),P.look(s.eq.armor),s.eq.weapon?.rar||0,s.lv],o={ep:this.ep,p:me,F,n:this.name()};
+  const me=[r2(p.pos.x),r2(p.pos.y),r2(p.pos.z),r2(p.yaw+(p.spin||0)),an(p.a),p.st=='dead'?2:p.st=='roll'||p.inv>.1?1:0,r2(s.hp/g.d.hp),r2(p.vel.x),r2(p.vel.z),P.look(s.eq.armor),s.eq.weapon?.rar||0,s.lv,Math.max(0,JOBL.indexOf(s.job))],o={ep:this.ep,p:me,F,n:this.name()};
   if(this.host){const E=g.en.filter(e=>e.st!='dead').map(e=>[e.nid,r2(e.pos.x),r2(e.pos.z),r2(e.up||0),r2(e.yaw),Math.round(e.hp),(e.frz>0?1:0)|(e.ph2?2:0)|(e.st=='idle'||e.st=='back'?4:0)|(e.st=='stun'?8:0),an(e.a),Math.round(e.brk||0)]);this.link.send({t:'w',E,...o})}else this.link.send({t:'m',...o})}
  // 다른 컴퓨터에서 일어난 효과를 다시 보여 준다
  replay(F,m){const g=this.g,fx=g.fx,p=g.me.pos,far=(x,z)=>Math.hypot(x-p.x,z-p.z),wp=id=>{if(id=='me')return m.w;return g.en.find(e=>'e'+e.nid==id)?.a.wp};

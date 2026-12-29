@@ -10,12 +10,12 @@ export async function loadChars(){const L=new GLTFLoader(),A=n=>window.ASSETS?.[
  for(const c of a.animations)LIB.clips[c.name]=c;LIB.hair={beard:h1.scene,parted:h2.scene,buns:h3.scene,long:h4.scene};
  for(const t of[sm,sf]){t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4}LIB.skin={male:sm,female:sf};LIB.detail=detailTex();LIB.src={male:prep(m.scene),female:prep(f.scene)}}
 // kind: 0 매끈함 1 살갗(그림) 2 사슬 3 천 4 가죽 5 철판 6 뼈 7 바위(틈이 빛남)
-export function charMat({skin=LIB.skin.male,glow=0xff5a1a,rim=.35,skinned=true,opacity=1}={}){const u={tD:{value:LIB.detail},tS:{value:skin},fl:{value:0},flc:{value:new THREE.Color(1,.85,.7)},gl:{value:new THREE.Color(glow)},gk:{value:1},dis:{value:0},rm:{value:rim}};
+export function charMat({skin=LIB.skin.male,glow=0xff5a1a,rim=.35,skinned=true,opacity=1}={}){const u={tD:{value:LIB.detail},tS:{value:skin},fl:{value:0},flc:{value:new THREE.Color(1,.85,.7)},gl:{value:new THREE.Color(glow)},gk:{value:1},dis:{value:0},rm:{value:rim},tn:{value:new THREE.Vector3(1,1,1)}};
  const m=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1,metalness:1,envMapIntensity:1});m.userData.u=u;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aM;attribute vec2 aUv;varying vec4 vM;flat varying float vK;varying vec3 vR,vRN;varying vec2 vS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vK=aM.z;vR=position;vRN=normal;vS=aUv;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-uniform sampler2D tD,tS;uniform float fl,gk,dis,rm;uniform vec3 gl,flc;varying vec4 vM;flat varying float vK;varying vec3 vR,vRN;varying vec2 vS;
+uniform sampler2D tD,tS;uniform float fl,gk,dis,rm;uniform vec3 gl,flc,tn;varying vec4 vM;flat varying float vK;varying vec3 vR,vRN;varying vec2 vS;
 vec4 tri(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=w.x+w.y+w.z+1e-5;return texture(tD,p.zy)*w.x+texture(tD,p.xz)*w.y+texture(tD,p.xy)*w.z;}
 vec3 bwP(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,sn),r2=cross(sn,sx);float det=dot(sx,r1)*fd;vec3 g=sign(det)*(dH.x*r1+dH.y*r2);return normalize(abs(det)*sn-g);}`)
   .replace('#include <map_fragment>',`#include <map_fragment>
@@ -29,12 +29,12 @@ vec3 bwP(vec3 sp,vec3 sn,vec2 dH,float fd){vec3 sx=dFdx(sp),sy=dFdy(sp),r1=cross
  else if(kd<5.5){hh=d0.b*.003+d1.b*.0005;cr=.62+.62*d0.b;float ru=smoothstep(.56,.74,d0.r);ro=clamp(ro+(.55-d0.b)*.5+ru*.3,.1,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.075,.045),ru*.5);me*=1.-ru*.45;}
  else if(kd<6.5){hh=d1.r*.003+d0.b*.002;cr=.5+.85*d0.r*(.5+d1.r);}
  else{hh=d0.r*.05+d1.r*.012;cr=.35+1.1*d0.r;}
- diffuseColor.rgb*=cr;`)
+ diffuseColor.rgb*=cr*tn;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(ro,.06,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=me;')
   .replace('#include <normal_fragment_maps>','if(hh>0.)normal=bwP(-vViewPosition,normal,vec2(dFdx(hh),dFdy(hh))*(gl_FrontFacing?1.:-1.),1.);')
   .replace('#include <emissivemap_fragment>',`float rf=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.5);totalEmissiveRadiance+=rf*rm*vec3(.55,.62,.75)*.35+flc*fl;
  if(kd<.5||isR)totalEmissiveRadiance+=gl*gk*(isR?smoothstep(.385,.31,d0.r)*2.6*vM.w:vM.w);if(dis>0.){float q=d0.r*.7+d1.r*.3;totalEmissiveRadiance+=gl*3.*smoothstep(.06,0.,q-dis);}`)};
- m.customProgramCacheKey=()=>'char3';return m}
+ m.customProgramCacheKey=()=>'char4';return m}
 // 원본 몸을 휴식 자세의 실제 좌표로 펴고 치수를 잰다
 function prep(S){S.updateMatrixWorld(true);const W={},bones=[];S.traverse(o=>{if(o.isBone){W[o.name]=o.getWorldPosition(V());bones.push(o)}});const M=[];S.traverse(o=>{if(o.isSkinnedMesh)M.push(o)});
  const parts=M.map(o=>{const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,uv=g.attributes.uv,N=p.count,P=[],NN=[],D=[],SI=[],SW=[],U=[],e=V(),nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld),B=o.skeleton.bones;

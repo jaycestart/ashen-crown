@@ -1,4 +1,5 @@
 // 특성·축복·전설 장비가 함께 쓰는 효과, 정예 적의 성질, 현상금 목록
+import {WB2,WBE2,DUN2} from './mobs.js';
 const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
 export const EFF={
  might:{k:'⚔️',n:'괴력',d:l=>`공격력 +${10*l}%`},vigor:{k:'❤️',n:'강골',d:l=>`최대 체력 +${12*l}%`},keen:{k:'🎯',n:'급소 찌르기',d:l=>`치명타 확률 +${6*l}%`},haste:{k:'⏱️',n:'빠른 시전',d:l=>`스킬 재사용 시간 -${10*l}%`},swift:{k:'👢',n:'바람 걸음',d:l=>`이동 속도 +${7*l}%`},leech:{k:'🩸',n:'피의 갈증',d:l=>`준 피해의 ${2*l}% 만큼 체력 회복`},
@@ -13,12 +14,12 @@ export const ELITE={swift:{n:'질풍의',c:0x7fffb0,sp:1.45},fire:{n:'불타는'
 export const elT=(T,el)=>{const A=ELITE[el];if(!A||T.k=='boss')return T;return Object.assign(Object.create(T),{n:A.n+' '+T.n,hp:T.hp*2.7*(A.hp||1),atk:T.atk*1.15,s:(T.s||1)*(A.s||1.14),sp:T.sp*(A.sp||1)})};
 export const elite=()=>pick(Object.keys(ELITE));
 // 필드 보스
-export const WB=[{id:'butcher',x:134,z:50,lv:4},{id:'grom',x:60,z:-11,lv:9},{id:'widow',x:-140,z:-144,lv:13}];
-export const WBE={butcher:{n:'도살자 하르켄',m:'bandit',w:'sword',hp:11,atk:1.25,sp:4.2,k:'boss',s:1.6,c:0xff4020,wb:1,mv:[['leap','charge'],['combo','slam','combo','charge']],say:'"고기가 제 발로 걸어왔군!"'},grom:{n:'파괴자 그롬',m:'orcB',w:'axe',hp:14,atk:1.35,sp:3.8,k:'boss',s:1.95,c:0xffa020,wb:1,mv:[['charge','leap','meteor'],['slam','quake2','combo','charge']],say:'"부순다! 다 부순다!"'},widow:{n:'서리 군주 이르사',m:'dead',w:'sword',hp:16,atk:1.4,sp:4.4,k:'boss',s:1.55,c:0x60c8ff,wb:1,mv:[['dash','wave','spikes'],['combo3','dash','slam','spikes','swords']],say:'"이 고개를 넘은 자는 없다."'},thief:{n:'보물 도둑',m:'bandit',w:'sword',hp:1.7,atk:0,sp:6.6,k:'flee',x:1}};
+export const WB=[{id:'butcher',x:134,z:50,lv:4},{id:'grom',x:60,z:-11,lv:9},{id:'widow',x:-140,z:-144,lv:13},...WB2];
+export const WBE={butcher:{n:'도살자 하르켄',m:'bandit',w:'sword',hp:11,atk:1.25,sp:4.2,k:'boss',s:1.6,c:0xff4020,wb:1,mv:[['leap','charge'],['combo','slam','combo','charge']],say:'"고기가 제 발로 걸어왔군!"'},grom:{n:'파괴자 그롬',m:'orcB',w:'axe',hp:14,atk:1.35,sp:3.8,k:'boss',s:1.95,c:0xffa020,wb:1,mv:[['charge','leap','meteor'],['slam','quake2','combo','charge']],say:'"부순다! 다 부순다!"'},widow:{n:'서리 군주 이르사',m:'dead',w:'sword',hp:16,atk:1.4,sp:4.4,k:'boss',s:1.55,c:0x60c8ff,wb:1,mv:[['dash','wave','spikes'],['combo3','dash','slam','spikes','swords']],say:'"이 고개를 넘은 자는 없다."'},thief:{n:'보물 도둑',m:'bandit',w:'sword',hp:1.7,atk:0,sp:6.6,k:'flee',x:1},...WBE2};
 const NM={bandit:'도적',skel:'해골 병사',orc:'오크 전사',dead:'망자 기사',mage:'어둠 술사',skelK:'해골 근위병'};
 // 현상금: 끝나면 저절로 보상을 받고 새것으로 바뀐다
 export function bounty(s,have=[]){const lv=s.lv,L=[],a=(t,k,c,n,m=1,min=1)=>{if(lv>=min&&!have.some(b=>b.t==t&&b.k==k))L.push({t,k,c,q:0,n,m})};
  a('kill','bandit',8,'도적 8명 쓰러뜨리기',.8);a('kill','skel',10,'해골 병사 10구 쓰러뜨리기',1);a('kill','orc',8,'오크 전사 8마리 쓰러뜨리기',1,5);a('kill','dead',8,'망자 기사 8명 쓰러뜨리기',1.1,8);a('elite',0,lv<6?2:4,`정예 적 ${lv<6?2:4}마리 쓰러뜨리기`,1.4,3);a('perfect',0,8,'완벽 회피 8번 하기',.9);a('exec',0,3,'처형 3번 하기',1.2,3);a('event',0,2,'돌발 사건 2번 해결하기',1.4);a('chest',0,3,'던전 상자 3개 열기',1);a('wave',0,6,'투기장 물결 6번 막아 내기',1.3,3);
- a('clear','crypt',1,'잊힌 지하묘지 깨기',1.5,3);if(s.won?.crypt)a('clear','mine',1,'불타는 광맥 깨기',1.6,7);if(s.won?.mine)a('clear','gate',1,'잿빛 왕의 전당 깨기',1.8,11);for(const w of WB)a('wb',w.id,1,WBE[w.id].n+' 쓰러뜨리기',2,w.lv);return pick(L)}
+ a('clear','crypt',1,'잊힌 지하묘지 깨기',1.5,3);if(s.won?.crypt)a('clear','mine',1,'불타는 광맥 깨기',1.6,7);if(s.won?.mine)a('clear','gate',1,'잿빛 왕의 전당 깨기',1.8,11);for(const k in DUN2)if(lv>=DUN2[k].lv&&lv<DUN2[k].lv+14)a('clear',k,1,DUN2[k].n+' 깨기',1.8);if(lv>9)a('hunt',0,25,'바깥 사냥터 괴물 25마리 쓰러뜨리기',1.4);for(const w of WB)a('wb',w.id,1,WBE[w.id].n+' 쓰러뜨리기',2,w.lv);return pick(L)}
 export const bGold=(s,b)=>Math.round((60+26*s.lv)*b.m),bXp=(s,b)=>Math.round((22+11*s.lv)*b.m);
 export const ARENA=8,arLv=i=>4+i*4;
