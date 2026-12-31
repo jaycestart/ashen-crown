@@ -1,12 +1,12 @@
-// 생일 선물: 하루 동안 모두의 하늘이 밤이 되고 불꽃놀이로 글자를 쓴다. 주인공 계정에는 하늘에서 검이 떨어진다
+// 생일 선물: 2027년 1월 1일까지 모두의 하늘이 밤이 되고(그 뒤에는 저절로 꺼진다) 불꽃놀이로 글자를 쓴다. 주인공 계정에는 하늘에서 검이 떨어진다
 import * as THREE from 'three';
 import './world.js';
 import {play} from './audio.js';
 import * as P from './rpg.js';
-const DAY='2026-12-31',WHO=['pfr1cz'],WORDS='상문아 생일 축하해',R=Math.random,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const END=Date.parse('2027-01-02T00:00:00+09:00'),WHO=['pfr1cz'],WORDS='상문아 생일 축하해',R=Math.random,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),D2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // 개발용 컴퓨터에서 ?bday 를 붙이면 nam 계정으로도 시험할 수 있다. 공개 주소에서는 통하지 않는다
 const TEST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]bday/.test(location.search);if(TEST)WHO.push('nam');
-const today=()=>TEST||new Date(Date.now()+9*3600e3).toISOString().slice(0,10)==DAY;
+const today=()=>TEST||Date.now()<END;
 // 밤에는 안개 속 햇빛 번짐도 함께 어두워진다
 THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('*fsn,fogFactor)','*fsn*min(1.,dot(fogColor,vec3(2.))),fogFactor)');
 
@@ -32,7 +32,7 @@ vec3 p=vec3(aP*mix(.04,1.,o),0.)*uK;p+=vec3((aR-.5)*7.,-f*(10.+aR*22.),(fract(aR
 float h=aP.x*2.2+uT*.12;vec3 col=mix(vec3(3.,2.1,.7),.5+.5*cos(6.283*(h+vec3(0.,.33,.67))),.12)*1.3;
 c=vec4(mix(vec3(3.),col,min(1.,uT*.7))*uG,step(.001,q)*(1.-f)*tw);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(2.,.0085*uK*uH/-m.z);}`;
 const COLS=[[3,.5,.4],[3,1.7,.4],[.5,2.6,.8],[.4,1.3,3],[2.2,.6,3],[3,.8,1.9],[.5,2.6,2.8],[3,2.6,1.4]];
-export class Bday{constructor(sF,r,cam,post,sun,hemi){Object.assign(this,{sF,r,cam,post,sun,hemi});this.k=0;this.t=0;this.next=1;this.i=0;this.tt=-2;this.force=false;this.exp=r.toneMappingExposure;this.si=sun.intensity;this.sc=sun.color.clone();this.hi=hemi.intensity;this.ei=.75;
+export class Bday{constructor(sF,r,cam,post,sun,hemi){Object.assign(this,{sF,r,cam,post,sun,hemi});this.k=0;this.t=0;this.next=1;this.i=0;this.tt=-2;this.exp=r.toneMappingExposure;this.si=sun.intensity;this.sc=sun.color.clone();this.hi=hemi.intensity;this.ei=.75;
   const add={blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false},d=[],id=[];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const y=1-2*(j+.5)/K,a=j*2.39996,s=Math.sqrt(1-y*y),q=.82+R()*.22;d.push(Math.cos(a)*s*q,y*q,Math.sin(a)*s*q,R());id.push(i)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*K*3),3));g.setAttribute('aD',new THREE.Float32BufferAttribute(d,4));g.setAttribute('aI',new THREE.Float32BufferAttribute(id,1));
   this.u={uS:{value:[...Array(N)].map(()=>new THREE.Vector4(0,0,0,-99))},uC:{value:[...Array(N)].map(()=>V(1,1,1))},uT:{value:0},uH:{value:500},uG:{value:1}};this.m=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:this.u,vertexShader:VSH,fragmentShader:FSH,...add}));
@@ -41,7 +41,7 @@ export class Bday{constructor(sF,r,cam,post,sun,hemi){Object.assign(this,{sF,r,c
   const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(new Float32Array(q.length*3),3));e.setAttribute('aP',new THREE.Float32BufferAttribute(p,2));e.setAttribute('aR',new THREE.Float32BufferAttribute(q,1));
   this.v={uT:{value:0},uH:this.u.uH,uG:this.u.uG,uK:{value:200}};this.w=new THREE.Points(e,new THREE.ShaderMaterial({uniforms:this.v,vertexShader:TSH,fragmentShader:FSH,...add,depthTest:false}));
   for(const o of[this.m,this.w]){o.frustumCulled=false;o.renderOrder=9;o.visible=false;sF.add(o)}}
- get on(){return this.force||today()}
+ get on(){return today()}
  yaw(){const d=this.cam.getWorldDirection(this.d??=V());return Math.atan2(d.x,d.z)}
  // 다음 글자를 지금 보는 쪽 하늘에 바로 쏘아 올린다
  words(wait=0){this.tt=-wait}
@@ -60,7 +60,7 @@ export class Gift{constructor(g,ui,cine,who,sky,mk){Object.assign(this,{g,ui,cin
  can(){const g=this.g,s=g.s,p=g.me;return g.state=='play'&&s&&!s.bff&&!g.dun&&!this.ui.scr&&!this.cine.on&&p&&p.st=='move'&&!p.air&&WHO.includes(this.who())&&!g.fighting(20)}
  clear(){this.m?.removeFromParent();this.m=null;this.st='';this.t=0;this.c=0}
  spot(){const g=this.g,p=g.me.pos,y=g.cam_.yaw,h0=g.level.h(p.x,p.z);for(const a of[0,.5,-.5,1,-1,1.8,-1.8,3.1])for(const d of[5.5,4,7]){const x=p.x+Math.sin(y+a)*d,z=p.z+Math.cos(y+a)*d,h=g.level.h(x,z);if(Math.abs(h-h0)<1.2&&!g.level.col.at(x,h+.6,z))return V(x,h,z)}return null}
- update(dt){const g=this.g;if(!this.st){if((this.c+=dt)<1.5)return;if(!this.can()){this.c=1;return}const a=this.spot();if(!a){this.c=0;return}this.a=a;this.st='fall';this.t=0;this.hit=0;this.sky.force=true;this.m=this.mk(0);this.m.scale.setScalar(1.7);this.m.rotation.set(Math.PI,.5,.1);g.sF.add(this.m);this.ui.banner('하늘을 보세요','무언가 떨어지고 있어요');g.sfx('roar',.35);return}
+ update(dt){const g=this.g;if(!this.st){if((this.c+=dt)<1.5)return;if(!this.can()){this.c=1;return}const a=this.spot();if(!a){this.c=0;return}this.a=a;this.st='fall';this.t=0;this.hit=0;this.m=this.mk(0);this.m.scale.setScalar(1.7);this.m.rotation.set(Math.PI,.5,.1);g.sF.add(this.m);this.ui.banner('하늘을 보세요','무언가 떨어지고 있어요');g.sfx('roar',.35);return}
   if(g.state!='play'||g.dun||!WHO.includes(this.who())||g.s.bff)return this.clear();
   this.t+=dt;const t=this.t,a=this.a,m=this.m,E=EL[Math.floor(t*2)%3],end=a.y+1.35*1.7-.42;
   if(this.st=='fall'){g.me.inv=Math.max(g.me.inv,.5);const q=Math.min(1,Math.max(0,(t-T1)/(T2-T1)));m.position.set(a.x,end+TOP*(1-q*q),a.z);m.rotation.y=.5+(1-q)*14;m.scale.setScalar(1.7+(1-q)*7);
