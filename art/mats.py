@@ -33,7 +33,7 @@ R=[];n1,n2,n3=noise(5),noise(14),noise(60)
 def out(c,h):R.append((np.clip(c,0,1),np.clip(h,0,1)))
 g,gh=get('leafy_grass');mu,mh=get('brown_mud_leaves_01');t=ss(.52,.7,n1)[...,None]*.55
 out(mix(tone(g,(.255,.262,.125),.8,1.25),tone(mu,(.27,.225,.15),.8,1.1),t),mix(gh,mh,t[...,0]))
-d,dh=get('dirt');t=ss(.45,.65,n2)[...,None]*.6;out(mix(tone(d,(.33,.27,.2),.8,1.5),tone(mu,(.25,.205,.15),.55,1.2),t),mix(dh,mh,.5))
+d,dh=get('dirt');t=ss(.45,.65,n2)[...,None]*.6;out(mix(tone(d,(.285,.26,.222),.5,1.5),tone(mu,(.23,.21,.175),.4,1.2),t),mix(dh,mh,.5))
 r,rh=get('rock_face_03');cl,ch=get('cliff_side');t=ss(.42,.62,n1)[...,None]*.5;rk=mix(tone(r,(.37,.355,.33),.55,1.15),tone(cl,(.37,.35,.31),.4,1),t);out(rk,mix(rh,ch,t[...,0]))
 s,sh=get('snow_02');out(np.clip(tone(s,(.83,.87,.93),.3,.35),0,1),sh*.6+n2*.4)
 def stone(nx,ny,gap,cols,moss):

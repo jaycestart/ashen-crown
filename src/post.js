@@ -15,9 +15,9 @@ void main(){float z=Z(u);if(z>90.){gl_FragColor=vec4(1.);return;}vec3 p=P(u,z);f
   this.fin=M(`uniform sampler2D t,tA,tB,tR;uniform vec2 px;uniform float ka,kb,kr,ex,sat,vig,tm;uniform vec3 tint;
 vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
 void main(){vec3 c=texture2D(t,u).rgb;if(ka>0.){float a=(texture2D(tA,u+px*vec2(-1.,-1.)).r+texture2D(tA,u+px*vec2(1.,-1.)).r+texture2D(tA,u+px*vec2(-1.,1.)).r+texture2D(tA,u+px).r)*.25;float l=dot(c,vec3(.3,.59,.11));c*=mix(vec3(1.),mix(vec3(a),vec3(1.),c*.0+smoothstep(.5,2.2,l)*.6),ka);}
- c+=texture2D(tB,u).rgb*kb;if(kr>0.)c+=texture2D(tR,u).rgb*kr*vec3(1.,.8,.55);
+ c+=texture2D(tB,u).rgb*kb;if(kr>0.)c+=texture2D(tR,u).rgb*kr*vec3(1.,.95,.86);
  c=aces(c*ex*tint/.6);float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,sat));
- c=mix(c*vec3(.94,.99,1.07),c*vec3(1.05,1.005,.93),smoothstep(.05,.6,l));c=mix(c,c*c*(3.-2.*c),.22);
+ c=mix(c*vec3(.97,.995,1.03),c*vec3(1.01,1.,.985),smoothstep(.05,.6,l));c=mix(c,c*c*(3.-2.*c),.22);
  vec2 q=u-.5;c*=1.-dot(q,q)*.75*vig;c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy+tm,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(c,1.);}`,{t:null,tA:null,tB:null,tR:null,px:V2(),ka:1,kb:.5,kr:0,ex:1,sat:1,vig:1,tm:0,tint:this.look.tint})}
  // smp: 계단 줄이기 표본 수
  size(w,h,smp){w=Math.floor(w);h=Math.floor(h);if(w==this.w&&h==this.h&&smp==this.smp)return;this.w=w;this.h=h;const o=(x,y)=>new THREE.WebGLRenderTarget(Math.max(1,x|0),Math.max(1,y|0),{type:THREE.HalfFloatType,depthBuffer:false});if(smp!=this.smp){this.rt?.depthTexture?.dispose();this.rt?.dispose();this.rt=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:smp,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});this.smp=smp}else this.rt.setSize(w,h);

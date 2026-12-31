@@ -36,4 +36,4 @@ export const WAY={village:{n:'여명 마을',x:-3,z:141},camp1:{n:'도적 야영
 export const CHEST=[[-73,92,1],[-140,58,3],[118,-34,6],[86,92,4],[-20,-52,7],[-84,-120,9],[28,-176,11],[-30,176,2],...CHEST2];
 
 // 던전 적과 보스가 한 대에 깎는 몫. 방어력이 레벨보다 빨리 커져 뒤로 갈수록 안 아프던 것을, 그 레벨 기사의 체력·방어력에 맞춰 되짚어 정한다
-export const dAtk=(T,lv,tier=0)=>{const hp=60+47*lv,df=10+7.5*lv,b=T.k=='boss';return hp*(80+df)/80*(b?.31*T.atk/1.4:.13*T.atk)*[1,1.18,1.36][tier]*(lv<7?.72:1)};
+export const dAtk=(T,lv,tier=0)=>{const hp=60+47*lv,df=10+7.5*lv,b=T.k=='boss';return hp*(80+df)/80*(b?.15*T.atk/1.4:.08*T.atk)*[1,1.12,1.25][tier]*(lv<7?.72:lv>22?.6:1)};
