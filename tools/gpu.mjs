@@ -1,0 +1,4 @@
+// 그래픽카드가 한 장 그리는 데 쓰는 시간: 단계(P=3,2,1,0)마다, 후처리를 하나씩 빼면서
+export default async({ev,wait})=>{console.log(await ev('AC.mk.join(" | ")'));await ev(`AC.start({lv:20,time:9,q:3});AC.ui.perk=()=>{};AC.g.toField({x:14,z:72});AC.g.p.inv=1e9;0`);await wait(1500);
+const m=async n=>{await wait(500);await ev('AC.tm=[];AC.gpu.log.length=0;0');await wait(1500);console.log(n,await ev(`(()=>{const T=AC.tm,G=AC.gpu.log.slice().sort((a,b)=>a-b);AC.tm=null;return '계산'+(T.reduce((a,b)=>a+b[1],0)/T.length).toFixed(1)+' 그리기'+(T.reduce((a,b)=>a+b[2],0)/T.length).toFixed(1)+' 그래픽 '+(G[G.length>>1]||0).toFixed(1)+'ms, 장 '+(T.reduce((a,b)=>a+b[0],0)/T.length).toFixed(1)+'ms '+JSON.stringify(AC.info())})()`))};
+for(const l of[3,2,1]){await ev(`AC.lock(${l});0`);await m('단계'+l)}await ev('AC.lock(2);AC.post&&(AC.post.off=1);0');await m('후처리 없이')}
